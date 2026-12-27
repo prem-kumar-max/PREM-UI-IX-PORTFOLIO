@@ -22,6 +22,8 @@ import {
   uploadMedia,
 } from "./api.js";
 import CertificatesManager, { AboutCertificates } from "./CertificatesManager.jsx";
+import { usePremiumMotion } from "./motion.js";
+import { ScrollProgress, SignalBand } from "./ScrollEffects.jsx";
 import { caseStudies } from "./data/caseStudies.js";
 import { settings } from "./data/settings.js";
 import { siteContent } from "./data/siteContent.js";
@@ -183,7 +185,7 @@ const designTools = [
 
 function Footer({ content, navigate, variant = "home-footer" }) {
   return (
-    <footer className={`site-footer ${variant}`}>
+    <footer className={`site-footer ${variant}`} data-parallax="42">
       <div className="footer-top" data-reveal>
         <p className="eyebrow">HAVE A GOOD ONE IN MIND?</p>
         <button className="footer-cta" onClick={() => navigate("/contact")}>Let’s make it <em>matter.</em> <Arrow diagonal /></button>
@@ -204,7 +206,7 @@ function Footer({ content, navigate, variant = "home-footer" }) {
 
 function FloatingTools({ variant }) {
   return (
-    <aside className={`tool-showcase tool-showcase-${variant}${variant === "home" ? "" : " tool-showcase-compact"}`} aria-label="Design tools">
+    <aside className={`tool-showcase tool-showcase-${variant}${variant === "home" ? "" : " tool-showcase-compact"}`} aria-label="Design tools" data-parallax={variant === "home" ? 42 : 22}>
       <div className="tool-showcase-glow" aria-hidden="true" />
       <div className="tool-showcase-card" aria-hidden="true"><span>DESIGN TOOLKIT</span><strong>P<span>+</span></strong></div>
       {designTools.map(([name, mark, slug], index) => (
@@ -267,12 +269,17 @@ function DesignCanvas() {
   );
 }
 
-function ProjectCard({ project, index, onClick, reveal = false }) {
+function ProjectCard({ project, index, onClick, reveal = false, delay = 0 }) {
   const metadata = [project.category, project.year].filter(Boolean).join(" · ") || "CASE STUDY";
   const thumbnail = project.thumbnailUrl || project.image;
   return (
-    <button className={`project-card project-card-${index % 3}`} onClick={onClick} data-reveal={reveal ? "" : undefined}>
-      <div className={`project-image${thumbnail ? " has-thumbnail" : ""}`}>
+    <button
+      className={`project-card project-card-${index % 3}`}
+      onClick={onClick}
+      data-reveal={reveal ? "" : undefined}
+      style={delay ? { "--reveal-delay": `${delay}ms` } : undefined}
+    >
+      <div className={`project-image${thumbnail ? " has-thumbnail" : ""}`} data-parallax="24">
         {thumbnail ? (
           <img src={thumbnail} alt={project.thumbnailAlt || `${project.title} project preview`} />
         ) : (
@@ -289,6 +296,7 @@ function ProjectCard({ project, index, onClick, reveal = false }) {
         <div>
           <h3>{project.title}</h3>
           <p>{project.description}</p>
+          <span className="project-cta">View case study <Arrow diagonal /></span>
         </div>
         <span className="project-category">{metadata}</span>
       </div>
@@ -317,7 +325,11 @@ function HomePage({ content, projects, navigate, resumeUrl, resumeFilename, feat
               </nav>
               <button className="home-talk" onClick={() => navigate("/contact")}>Let’s talk <Arrow diagonal /></button>
             </header>
-            <section className="hero home-hero">
+            <section className="hero home-hero" data-hero>
+              <div className="hero-glow" aria-hidden="true">
+                <span className="hero-glow-orb hero-glow-orb-violet" />
+                <span className="hero-glow-orb hero-glow-orb-rose" />
+              </div>
               <div className="hero-toolmarks" aria-hidden="true">
                 <svg className="toolmark toolmark-figma" viewBox="0 0 38 58">
                   <path fill="#f24e1e" d="M9 1h10v14H9a7 7 0 0 1 0-14Z" />
@@ -333,28 +345,33 @@ function HomePage({ content, projects, navigate, resumeUrl, resumeFilename, feat
                 <span className="toolmark toolmark-ps">Ps</span>
                 <span className="toolmark toolmark-ai">Ai</span>
               </div>
-              <h1 className="home-title" aria-label={content.name}>
+              <h1 className="home-title" aria-label={content.name} data-parallax="36">
                 <span>{firstName}</span> <strong>{secondName}</strong>
               </h1>
-              <div className="hero-portrait-stack" aria-hidden="true">
+              <div className="hero-portrait-stack" aria-hidden="true" data-parallax="-58">
                 <img className="hero-portrait hero-portrait--main" src="/home-hero-portrait.png" alt={`Portrait of ${content.name}`} />
               </div>
-              <div className="hero-copy">
+              <div className="hero-copy" data-parallax="24" data-hero-fade>
                 <p className="home-role">{content.title}</p>
                 <p className="hero-description">{content.intro}</p>
                 <button className="home-collaborate" onClick={() => navigate("/contact")}>Let’s collaborate <Arrow diagonal /></button>
               </div>
-              <nav className="home-socials" aria-label="Social links">
+              <nav className="home-socials" aria-label="Social links" data-parallax="-24" data-hero-fade>
                 <a href={content.linkedin} target="_blank" rel="noreferrer"><span aria-hidden="true">in</span> LinkedIn</a>
                 <a href={content.github} target="_blank" rel="noreferrer"><span aria-hidden="true">⌘</span> GitHub</a>
                 <a href={content.behance} target="_blank" rel="noreferrer"><span aria-hidden="true">Bē</span> Behance</a>
                 <a href={`mailto:${content.email}`}><span aria-hidden="true">@</span> Email</a>
               </nav>
+              <button className="hero-scroll-cue" type="button" onClick={() => document.getElementById("intro")?.scrollIntoView({ behavior: "smooth" })}>
+                Scroll to explore <i aria-hidden="true" />
+              </button>
             </section>
           </div>
         </section>
 
-        <section className="intro-section section-shell">
+        <SignalBand />
+
+        <section className="intro-section section-shell" id="intro" data-parallax="70">
           <p className="eyebrow" data-reveal>A THOUGHTFUL APPROACH TO DIGITAL</p>
           <div className="intro-grid">
             <div className="intro-copy" data-reveal>
@@ -366,7 +383,7 @@ function HomePage({ content, projects, navigate, resumeUrl, resumeFilename, feat
           </div>
         </section>
 
-        <section className="work-section section-shell" id="selected-work">
+        <section className="work-section section-shell" id="selected-work" data-parallax="80">
           <div className="section-heading" data-reveal>
             <div><p className="eyebrow">A FEW THINGS I’VE MADE</p><h2>Selected work<span className="rose-dot">.</span></h2></div>
             <button className="text-link" onClick={() => navigate("/work")}>View all projects <Arrow /></button>
@@ -380,7 +397,7 @@ function HomePage({ content, projects, navigate, resumeUrl, resumeFilename, feat
           ) : <p className="empty-note">Featured projects will appear here when you publish them in the CMS.</p>}
         </section>
 
-        <section className="capabilities-section" id="capabilities">
+        <section className="capabilities-section" id="capabilities" data-parallax="80">
           <div className="section-shell capabilities-inner">
             <p className="eyebrow" data-reveal>HOW I CAN HELP</p>
             <div className="capabilities-grid">
@@ -403,8 +420,14 @@ function HomePage({ content, projects, navigate, resumeUrl, resumeFilename, feat
 function WorkPage({ content, projects, navigate, resumeUrl, resumeFilename }) {
   const [filter, setFilter] = useState("All");
   const published = projects.filter((project) => project.status === "Published");
-  const categories = ["All", ...new Set(published.map((project) => project.category).filter(Boolean))];
-  const visible = filter === "All" ? published : published.filter((project) => project.category === filter);
+  const categoryLabel = (project) => (project.category || "").trim();
+  const categories = ["All", ...new Map(
+    published
+      .map((project) => categoryLabel(project))
+      .filter(Boolean)
+      .map((label) => [label.toLowerCase(), label]),
+  ).values()];
+  const visible = filter === "All" ? published : published.filter((project) => categoryLabel(project).toLowerCase() === filter.toLowerCase());
   const years = [...new Set(published.map((project) => project.year).filter(Boolean).map(String))]
     .sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
   const yearRange = years.length > 1 ? `${years[0]} — ${years[years.length - 1]}` : years[0];
@@ -413,14 +436,14 @@ function WorkPage({ content, projects, navigate, resumeUrl, resumeFilename }) {
       <div className="work-page">
         <Header navigate={navigate} active="work" resumeUrl={resumeUrl} resumeFilename={resumeFilename} />
         <main className="page-main section-shell work-page-main">
-          <div className="work-kicker">
+          <div className="work-kicker" data-reveal>
             <span className="eyebrow">SELECTED WORK</span>
             {yearRange && <span>{yearRange}</span>}
           </div>
           <section className="work-intro" aria-labelledby="work-title">
-            <div className="work-intro-art" aria-hidden="true"><span /><span /></div>
-            <h1 className="work-title" id="work-title">Things made<br /><em>with meaning.</em></h1>
-            <p className="work-lede">A collection of digital experiences, ideas and the details that bring them to life.</p>
+            <div className="work-intro-art" aria-hidden="true" data-parallax="48"><span /><span /></div>
+            <h1 className="work-title" id="work-title" data-reveal>Things made<br /><em>with meaning.</em></h1>
+            <p className="work-lede" data-reveal style={{ "--reveal-delay": "120ms" }}>A collection of digital experiences, ideas and the details that bring them to life.</p>
           </section>
           <div className="work-filter-panel">
             <div className="filter-row work-filters" role="group" aria-label="Filter projects">
@@ -441,7 +464,7 @@ function WorkPage({ content, projects, navigate, resumeUrl, resumeFilename }) {
             <span>{filter}</span>
             <span aria-live="polite">{visible.length} PROJECT{visible.length === 1 ? "" : "S"}</span>
           </div>
-          {visible.length ? <div className="project-grid work-grid">{visible.map((project, index) => <ProjectCard key={project.id} project={project} index={index} onClick={() => navigate(`/work/${project.slug}`)} />)}</div> : <p className="empty-note">No published projects in this category yet.</p>}
+          {visible.length ? <div className="project-grid work-grid">{visible.map((project, index) => <ProjectCard key={project.id} project={project} index={index} reveal delay={index * 90} onClick={() => navigate(`/work/${project.slug}`)} />)}</div> : <p className="empty-note">No published projects in this category yet.</p>}
         </main>
       </div>
       <Footer content={content} navigate={navigate} />
@@ -537,7 +560,7 @@ function ProjectPage({ project, projects, content, navigate }) {
           {(project.role || project.tools || project.duration) && <dl><div><dt>ROLE</dt><dd>{project.role || "—"}</dd></div><div><dt>TOOLS</dt><dd>{project.tools || "—"}</dd></div><div><dt>DURATION</dt><dd>{project.duration || "—"}</dd></div></dl>}
         </div>
         <div data-reveal><FloatingTools variant="case" /></div>
-        {!figmaEmbedUrl && <div className="case-cover" data-reveal>
+        {!figmaEmbedUrl && <div className="case-cover" data-reveal data-parallax="28">
           {(project.thumbnailUrl || project.image) ? <img src={project.thumbnailUrl || project.image} alt={project.thumbnailAlt || `${project.title} cover`} /> : <div className="project-art art-0"><span className="art-title">{project.title}</span><span className="art-orbit" /></div>}
         </div>}
         {figmaEmbedUrl && <>
@@ -552,7 +575,7 @@ function ProjectPage({ project, projects, content, navigate }) {
             </section>
           ))}
         </div>}
-        {related.length > 0 && <div className="related-work" data-reveal><p className="eyebrow">KEEP EXPLORING</p><h2>More selected work</h2><div className="project-grid">{related.map((item, index) => <ProjectCard key={item.id} project={item} index={index} onClick={() => navigate(`/work/${item.slug}`)} />)}</div></div>}
+        {related.length > 0 && <div className="related-work" data-reveal><p className="eyebrow">KEEP EXPLORING</p><h2>More selected work</h2><div className="project-grid">{related.map((item, index) => <ProjectCard key={item.id} project={item} index={index} reveal delay={index * 90} onClick={() => navigate(`/work/${item.slug}`)} />)}</div></div>}
       </main>
       <Footer content={content} navigate={navigate} />
     </div>
@@ -569,19 +592,19 @@ function AboutPage({ content, navigate, resumeUrl }) {
         <main className="about-page section-shell">
           <div className="page-kicker about-kicker"><span>A LITTLE ABOUT ME</span><span>THE PERSON BEHIND THE PIXELS</span></div>
           <section className="about-hero" aria-labelledby="about-title">
-            <div className="about-hero-copy" data-reveal>
+            <div className="about-hero-copy" data-reveal data-parallax="16">
               <p className="eyebrow">{content.aboutRole}</p>
               <h1 className="page-title" id="about-title">{content.aboutHeadingPrimary}<br /><em>{content.aboutHeadingAccent}</em></h1>
               <p className="about-hero-note">{content.aboutHeroDescription}</p>
               <span className="about-location"><span /> Based in {content.location}</span>
             </div>
-            <figure className="about-portrait" data-reveal>
+            <figure className="about-portrait" data-reveal data-parallax="34">
               <img src={aboutImage} alt={`${content.name} at a design event`} />
               <figcaption><span>01 / ABOUT PREM</span><span>DESIGN · TECHNOLOGY · PEOPLE</span></figcaption>
             </figure>
           </section>
           <section className="about-story" aria-label="A note from Prem">
-            <div className="about-visual" data-reveal><DesignCanvas /></div>
+            <div className="about-visual" data-reveal data-parallax="30"><DesignCanvas /></div>
             <div className="about-copy" data-reveal>
               <p className="eyebrow">A NOTE FROM PREM</p>
               <p className="about-lede">{content.about}</p>
@@ -638,34 +661,40 @@ function AboutPage({ content, navigate, resumeUrl }) {
 
 function ContactIllustration() {
   return (
-    <div className="contact-illustration" role="img" aria-label="Glass interface illustration symbolizing a creative conversation">
+    <div className="contact-illustration" role="img" aria-label="Glass interface illustration symbolizing a creative conversation" data-parallax="46">
       <div className="contact-orbit contact-orbit-one" />
       <div className="contact-orbit contact-orbit-two" />
-      <span className="contact-orb contact-orb-large" />
-      <span className="contact-orb contact-orb-small" />
-      <div className="contact-chat-card">
-        <span /><span /><span />
+      <span className="contact-layer contact-layer-orb-large"><span className="contact-orb contact-orb-large" /></span>
+      <span className="contact-layer contact-layer-orb-small"><span className="contact-orb contact-orb-small" /></span>
+      <div className="contact-layer contact-layer-chat">
+        <div className="contact-chat-card">
+          <span /><span /><span />
+        </div>
       </div>
-      <div className="contact-profile-card">
-        <span className="contact-profile-avatar"><i /></span>
-        <span className="contact-profile-line" />
-        <span className="contact-profile-line short" />
-        <span className="contact-profile-dot" />
+      <div className="contact-layer contact-layer-profile">
+        <div className="contact-profile-card">
+          <span className="contact-profile-avatar"><i /></span>
+          <span className="contact-profile-line" />
+          <span className="contact-profile-line short" />
+          <span className="contact-profile-dot" />
+        </div>
       </div>
-      <div className="contact-send-card">
-        <span className="contact-send-glow" />
-        <svg viewBox="0 0 100 100" aria-hidden="true">
-          <path d="M12 47.5 84 15 58.2 85l-11.4-27.4L12 47.5Z" fill="url(#send-gradient)" />
-          <path d="m46.8 57.6 20.5-23.2-15.5 28.1" fill="none" stroke="rgba(255,255,255,.82)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" />
-          <defs>
-            <linearGradient id="send-gradient" x1="13" y1="14" x2="84" y2="84" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#BFA3FF" />
-              <stop offset=".58" stopColor="#8655F6" />
-              <stop offset="1" stopColor="#D76ACB" />
-            </linearGradient>
-          </defs>
-        </svg>
-        <span className="contact-send-label">A NOTE, WELL SENT</span>
+      <div className="contact-layer contact-layer-send">
+        <div className="contact-send-card">
+          <span className="contact-send-glow" />
+          <svg viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M12 47.5 84 15 58.2 85l-11.4-27.4L12 47.5Z" fill="url(#send-gradient)" />
+            <path d="m46.8 57.6 20.5-23.2-15.5 28.1" fill="none" stroke="rgba(255,255,255,.82)" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" />
+            <defs>
+              <linearGradient id="send-gradient" x1="13" y1="14" x2="84" y2="84" gradientUnits="userSpaceOnUse">
+                <stop stopColor="#BFA3FF" />
+                <stop offset=".58" stopColor="#8655F6" />
+                <stop offset="1" stopColor="#D76ACB" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <span className="contact-send-label">A NOTE, WELL SENT</span>
+        </div>
       </div>
       <div className="contact-availability"><span /> AVAILABLE FOR COLLABORATION</div>
     </div>
@@ -756,7 +785,7 @@ function ContactPage({ content, navigate }) {
             <div className="contact-hero-art" data-reveal><ContactIllustration /></div>
           </section>
 
-          <section className="contact-tools" aria-label="Design tools">
+          <section className="contact-tools" aria-label="Design tools" data-reveal>
             <div className="contact-tools-heading">
               <p className="eyebrow">A FEW TOOLS I LIKE</p>
               <span>{content.title}</span>
@@ -770,7 +799,7 @@ function ContactPage({ content, navigate }) {
             </div>
           </section>
 
-          <section className="contact-form-panel" aria-labelledby="contact-form-title">
+          <section className="contact-form-panel" aria-labelledby="contact-form-title" data-reveal>
             <div className="contact-form-intro">
               <span className="eyebrow">GET IN TOUCH</span>
               <h2 id="contact-form-title">Let’s create<br />something great<br /><em>together.</em></h2>
@@ -1758,72 +1787,7 @@ export default function App() {
     });
     return () => { active = false; };
   }, [isAdminRoute]);
-  useEffect(() => {
-    const revealPage = document.querySelector(".home-page, .case-page");
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!revealPage || publicLoading || reducedMotion || !("IntersectionObserver" in window)) return undefined;
-    const revealItems = document.querySelectorAll(".home-page [data-reveal], .case-page [data-reveal], .site-footer [data-reveal]");
-    document.documentElement.classList.add("motion-ready");
-    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add("is-visible");
-      observer.unobserve(entry.target);
-    }), { threshold: 0.12, rootMargin: "0px 0px -7% 0px" });
-    revealItems.forEach((item) => observer.observe(item));
-    return () => { observer.disconnect(); document.documentElement.classList.remove("motion-ready"); };
-  }, [path, publicLoading]);
-  useEffect(() => {
-    const aboutPage = document.querySelector(".about-page");
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!aboutPage || publicLoading || reducedMotion || !("IntersectionObserver" in window)) return undefined;
-    const revealItems = aboutPage.querySelectorAll("[data-reveal]");
-    document.documentElement.classList.add("about-motion-ready");
-    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add("is-visible");
-      observer.unobserve(entry.target);
-    }), { threshold: 0.12, rootMargin: "0px 0px -7% 0px" });
-    revealItems.forEach((item) => observer.observe(item));
-    return () => {
-      observer.disconnect();
-      document.documentElement.classList.remove("about-motion-ready");
-    };
-  }, [path, publicLoading]);
-  useEffect(() => {
-    const contactPage = document.querySelector(".contact-page");
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!contactPage || publicLoading || reducedMotion || !("IntersectionObserver" in window)) return undefined;
-    const revealItems = contactPage.querySelectorAll("[data-reveal]");
-    document.documentElement.classList.add("contact-motion-ready");
-    const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add("is-visible");
-      observer.unobserve(entry.target);
-    }), { threshold: 0.12, rootMargin: "0px 0px -7% 0px" });
-    revealItems.forEach((item) => observer.observe(item));
-    return () => {
-      observer.disconnect();
-      document.documentElement.classList.remove("contact-motion-ready");
-    };
-  }, [path, publicLoading]);
-  useEffect(() => {
-    const hero = document.querySelector(".home-hero");
-    const title = hero?.querySelector(".home-title");
-    const portrait = hero?.querySelector(".hero-portrait");
-    if (!hero || !title || !portrait || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    let frame = 0;
-    const updateParallax = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const offset = Math.min(window.scrollY, hero.offsetHeight);
-        title.style.transform = `translate3d(0, ${offset * 0.035}px, 0)`;
-        portrait.style.transform = `translate3d(-50%, ${offset * -0.025}px, 0)`;
-      });
-    };
-    window.addEventListener("scroll", updateParallax, { passive: true });
-    updateParallax();
-    return () => { window.removeEventListener("scroll", updateParallax); cancelAnimationFrame(frame); title.style.removeProperty("transform"); portrait.style.removeProperty("transform"); };
-  }, [path]);
+  usePremiumMotion(path, !isAdminRoute && !publicLoading);
   const projects = useMemo(() => publicData.projects.map((project) => ({
     ...project,
     thumbnailUrl: assetPreview(project.thumbnailUrl || project.image),
@@ -1842,5 +1806,11 @@ export default function App() {
     page = <ProjectPage project={projects.find((project) => project.slug === slug && project.status === "Published")} projects={projects} content={content} navigate={navigate} />;
   }
   if (!page) page = <HomePage content={content} projects={projects} navigate={navigate} resumeUrl={resumeUrl} featuredLimit={publicData.settings.featuredLimit} />;
-  return <>{publicLoadError && <p className="inline-notice" role="status">Live portfolio data could not be reached. Showing the bundled version. {publicLoadError}</p>}{page}</>;
+  return (
+    <>
+      <ScrollProgress />
+      {publicLoadError && <p className="inline-notice" role="status">Live portfolio data could not be reached. Showing the bundled version. {publicLoadError}</p>}
+      {page}
+    </>
+  );
 }
